@@ -119,6 +119,17 @@
   .vol-num{font-size:38px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
   .vol-unit{font-size:14px;color:var(--ink-3);padding-bottom:4px;}
   .vol-note{margin-left:auto;font-size:12px;color:var(--ink-3);padding-bottom:5px;text-align:right;}
+  .unit-switch{
+    display:inline-flex;gap:2px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:2px;margin-bottom:11px;
+  }
+  .unit-switch button{
+    appearance:none;border:0;background:transparent;font-family:inherit;cursor:pointer;
+    font-size:11.5px;color:var(--ink-3);padding:4px 11px;border-radius:999px;transition:.14s;
+  }
+  .unit-switch button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+  .vol-conv{font-size:12px;color:var(--ink-2);margin-top:10px;line-height:1.55;}
+  .vol-conv b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
   input[type=range]{
     -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:6px 0 4px;cursor:pointer;
   }
@@ -280,7 +291,7 @@
   <div class="wrap">
     <div class="kick"><i></i>葵爸 · 营养自查工具</div>
     <h1>宝宝每天喝进去的营养，<em>够不够</em>？</h1>
-    <p class="lede">选好奶粉、填上每天奶量，就能看到 <b>DHA、蛋白质、铁、钙、维生素 A、维 D、锌、碘</b> 这八项，一天里奶粉帮你补到了多少、<b>有没有达到推荐量</b>。按<b>纯奶粉喂养</b>算，推荐量采用《中国居民膳食营养素参考摄入量（2023 版）》婴幼儿三段。</p>
+    <p class="lede">选好奶粉、填上每天<b>加多少毫升水</b>（或冲好的奶液量，页面可切换），就能看到 <b>DHA、蛋白质、铁、钙、维生素 A、维 D、锌、碘</b> 这八项，一天里奶粉帮你补到了多少、<b>有没有达到推荐量</b>。按<b>纯奶粉喂养</b>算，推荐量采用《中国居民膳食营养素参考摄入量（2023 版）》婴幼儿三段。</p>
   </div>
 </header>
 
@@ -331,13 +342,17 @@
 
   <!-- 4 奶量 -->
   <section class="panel">
-    <div class="step-head"><span class="num">4</span><h2>每天大概喝多少</h2></div>
+    <div class="step-head"><span class="num">4</span><h2>每天大概喝多少</h2><span class="hint" id="unitHint">多数家长按加水算</span></div>
+    <div class="unit-switch" id="unitSwitch">
+      <button data-unit="water" aria-pressed="true">按加的水算</button>
+      <button data-unit="milk" aria-pressed="false">按冲好的奶液算</button>
+    </div>
     <div class="vol-row">
       <span class="vol-num" id="volNum">700</span>
-      <span class="vol-unit">ml</span>
+      <span class="vol-unit" id="volUnit">ml 水</span>
       <span class="vol-note" id="volNote">大约 3～4 顿</span>
     </div>
-    <input type="range" id="volRange" min="100" max="1200" step="10" value="700" aria-label="每天奶量（毫升）">
+    <input type="range" id="volRange" min="100" max="1200" step="10" value="700" aria-label="每天加水量（毫升）">
     <div class="chips" id="chips">
       <button class="chip" data-v="400">400</button>
       <button class="chip" data-v="500">500</button>
@@ -346,6 +361,7 @@
       <button class="chip" data-v="800">800</button>
       <button class="chip" data-v="1000">1000</button>
     </div>
+    <div class="vol-conv" id="volConv"></div>
   </section>
 
   <!-- 结果 -->
@@ -362,14 +378,20 @@
   <details class="acc">
     <summary>这个数是怎么算出来的</summary>
     <div class="acc-body">
-      <h4>一、奶量怎么换算成奶粉</h4>
-      <p>罐上的营养表按「每 100 克奶粉」标注，但宝宝喝的是冲好的奶液，所以要按官方喂哺表折算成「每 100 ml 奶液含多少克奶粉」，再乘你填的奶量。
+      <h4>一、先分清「水」和「奶液」——这两个不是一回事</h4>
+      <p>罐上写的是「<b>210 毫升温开水 + 7 平勺</b>」，家长量的是<b>水</b>；但罐上营养表写的是「每 100 <b>毫升奶液</b>」。奶粉加进去会占体积，冲好之后总量比水多：以卓睿 1 段为例，210 ml 水加 7 平勺（30.1 g）奶粉，冲出来约 <b>233 ml 奶液</b>，多了 11%。
+      <br>所以「每天喝 700 ml」这句要问清楚是哪种：<b>700 ml 水冲出来是约 778 ml 奶液</b>，两者的营养摄入差着 11%——这个差距足以让「铁 47%」变成「铁 52%」，结论会翻。
+      <br>本工具默认按<b>加水</b>算（多数家长是这么数的），页面上也可以一键切到「按奶液算」，切换时数字会自动换算，实际奶量不变。</p>
+      <p>各段「每 100 ml 奶液用多少水」是从罐体喂哺表反推的：卓睿 1 段 90.0、2 段 89.1、3 段 88.4（3 段冲得最浓，同样水量出奶液最少）；珍护、德爱、牛栏罐上都直接写「奶粉 + 90 ml 水 = 100 ml 奶液」，一律按 90。</p>
+
+      <h4>二、奶量怎么换算成奶粉</h4>
+      <p>罐上的营养表按「每 100 克奶粉」标注，但宝宝喝的是冲好的奶液，所以要按官方喂哺表折算成「每 100 ml 奶液含多少克奶粉」，再乘奶液体积。
       飞鹤星飞帆卓睿罐体上的提示原文写得很清楚：<b>1 段每 100 毫升奶液约含 12.9 克奶粉（一平勺 4.3 克）；2 段 14.6 克、3 段 15.2 克（2、3 段一平勺 8.6 克）</b>。三段浓度并不一样，3 段冲得更浓，不能用 1 段的折算比例去套。
       伊利金领冠珍护的标签更直接，除了每 100 克，还单独标了一列「每 100 毫升奶液」，罐上写明 <b>1 段 100 ml 奶液 = 12.9 克奶粉 + 90 ml 温水，2 段 13.8 克，3 段 14.1 克</b>，本工具直接用这一列，不需要再推算。
       德爱经典蓝罐（德国原装版）也是「每 100 毫升」口径，罐上写的是 <b>14.1 克奶粉 + 90 毫升水 = 100 毫升奶液</b>，2 段 14.4 克、3 段 14.0 克、1+ 段 14.7 克；一量匙 4.7 g（1 段）/ 4.8 g（2 段）/ 4.7 g（3 段）/<b>4.9 g（1+ 段）</b>。
       荷兰牛栏（诺优能·港版直邮）同样按每 100 ml 标注：<b>1 段 13.7 克、2 段 14.4 克、3 段 14.0 克、4 段 15.4 克、5 段 14.7 克</b>（每 100 ml 奶液）；一平量匙 4.6 / 4.8 / 4.7 / 5.1 / 4.9 克。可以看到 4 段冲得最浓。</p>
 
-      <h4>二、推荐量用的是哪一档</h4>
+      <h4>三、推荐量用的是哪一档</h4>
       <table>
         <tr><th>营养素</th><th>0–6 月</th><th>7–12 月</th><th>1–3 岁</th></tr>
         <tr><td>DHA</td><td>100 mg（AI）</td><td>100 mg（AI）</td><td>100 mg（AI，1–2 岁）／200 mg（3 岁）</td></tr>
@@ -386,15 +408,15 @@
       碘的三档是 85 / 115 / 90 μg，7–12 月比 0–6 月高了一截，所以 6 个月后碘最容易掉队。蛋白质是 9 / 17 / 25 g，1–3 岁的 3 岁档单独给到 30 g。<br>
       表 3 里 3 岁这一档的 DHA 改成了「EPA+DHA 合计 200 mg」（1 岁、2 岁是 100 mg），本工具 1–3 岁统一按 100 mg 比，所以<b>3 岁宝宝的 DHA 覆盖率会显得偏高</b>，实际需求是按 200 mg 走的。</p>
 
-      <h4>三、为什么 0–6 月的钙、铁、锌会远超推荐量</h4>
+      <h4>四、为什么 0–6 月的钙、铁、锌会远超推荐量</h4>
       <p>这一档的 AI 是按母乳定的：母乳含铁很少（约 0.3 mg/天），但吸收率极高；配方奶的铁吸收率低得多，所以国标要求必须加大投料，每 100 g 通常有 4–7 mg。按纯奶粉喂养算，这三项都会远超 AI——<b>结论是「够」，不是「过量」</b>，卡片上直接标为「充足」。真正需要盯上限的是维生素 A 和维生素 D。</p>
 
-      <h4>三之二、吸收率这一层，为什么不用再折一次</h4>
+      <h4>四之二、吸收率这一层，为什么不用再折一次</h4>
       <p><b>DRIs 的推荐量是「吃进去多少」的标准，不是「吸收了多少」的标准。</b>制定的时候已经把各类食物的典型吸收率算进去了：0–6 月铁的 AI 0.3 mg，是按母乳吸收率约 50% 定的；7–12 月的 RNI 10 mg，是按混合膳食里铁吸收率约 10% 定的。所以「罐上含量 ÷ 推荐量」本身就是同一口径，能直接比。</p>
       <p>真正不能直接比的只有一种情况：<b>同一个推荐量档位里，奶的铁来源换成了吸收率不同的东西</b>。比如 0–6 月，母乳的铁吸收率约 50%，配方奶只有 4%–10%，所以罐上写 4.5 mg 不等于「吃了 15 倍的铁」——折算成实际吸收量约 0.18–0.45 mg，和母乳 AI 折算出的 0.15 mg 是同一量级。这就是为什么配方要加到十几倍，也是为什么卡片上标「充足」而不是「超标」。</p>
       <p>反过来，<b>不要在这个结果上再乘一次吸收率</b>。推荐量本身已经含了吸收率的假设，再折一遍就是重复打折，会把「够」算成「不够」。同理，冲调后的瓶底残留、剩奶这些机械损耗（通常几个百分点）也不单独扣——它因人而异，扣了反而给出假精度。</p>
 
-      <h4>四、数据来源</h4>
+      <h4>五、数据来源</h4>
       <ul>
         <li>推荐量：中国营养学会《中国居民膳食营养素参考摄入量（2023 版）》表 1–表 3。<a href="https://www.cnsoc.org/" target="_blank" rel="noopener">cnsoc.org</a></li>
         <li>飞鹤星飞帆卓睿（含碘、蛋白质）：配方注册号 <b>YP20210033</b>（1 段）/ <b>YP20210034</b>（2 段）/ <b>YP20220039</b>（3 段）。三段营养表已与罐体实拍逐项核对一致。可在国家市场监督管理总局「特殊食品信息查询平台」按注册号核对。<a href="https://tsspxx.gsxt.gov.cn/" target="_blank" rel="noopener">tsspxx.gsxt.gov.cn</a></li>
@@ -403,16 +425,16 @@
         <li>荷兰牛栏（Nutrilon 诺优能·港版直邮）：1–5 段营养表及「每 100 ml」列（含碘、蛋白质）已与罐体实拍逐项核对一致。4、5 段罐上矿物质只标钙、铁、碘三项，锌未标示。</li>
       </ul>
 
-      <h4>五、几个要留意的边界</h4>
+      <h4>六、几个要留意的边界</h4>
       <ul>
         <li>标签会随配方换版微调，不同批次可能有小差异，以你手上那罐为准。</li>
-        <li><b>3 段的罐体喂哺表是按「奶为主食」给的</b>：珍护 3 段是每次 240 ml、每天 3–4 次，飞鹤 3 段是每次 200 ml、每天 2–3 次。但 1 岁以后三餐才是主角，《中国居民膳食指南》建议每天 500 ml 奶制品，所以本工具 1–3 岁默认按 500 ml 起算，你可以按宝宝实际奶量拖动。</li>
+        <li><b>3 段的罐体喂哺表是按「奶为主食」给的</b>：珍护 3 段是每次 240 ml、每天 3–4 次，飞鹤 3 段是每次 200 ml、每天 2–3 次（都是<b>加水量</b>）。但 1 岁以后三餐才是主角，《中国居民膳食指南》建议每天 500 ml 奶制品，所以本工具 1–3 岁默认 500（约合 556 ml 奶液），你可以按宝宝实际量拖动。</li>
         <li><b>德爱经典蓝罐有两个版本，别看混</b>：德国原装版是 1 段 0–6 月、2 段 6–10 月、3 段 10–12 月、1+ 段 12 月以上；国行中文标签版是 1 段 0–6 月、2 段 6–12 月、3 段 12–36 月。本页按德国原装版罐体录入。两者配方也不同，1 段每 100 ml 的钙德国版 60 mg、中文版 47 mg，铁 0.54 对 0.38 mg，DHA 17 对 12.8 mg，差两三成。</li>
         <li><b>「1+」是成长奶粉，不是配方奶粉</b>：德国版 1+ 段标签只要求标钙、铁、碘，所以 DHA 和锌查不到数。它也不是给 1 岁以内宝宝喝的。</li>
         <li><b>荷兰牛栏的段位和国产对不上</b>：1 段 0–6 月、2 段 6–10 月、3 段 10–12 月、4 段 12–24 月、5 段 24–36 月，1 岁以后对应的是 4 段。本页已收录全部 5 段，按罐体月龄自动切档。</li>
         <li><b>3 段之后是另一套配方逻辑</b>：牛栏 4 段钙 136 mg/100 ml（1 段 58，2.3 倍），维生素 D 2.50 μg（1 段 1.45），但 DHA 从 16.5 掉到 10.2。德爱 1+ 段同理（钙 130、维 D 2.4）。所以「换段」不是简单加量，而是整套取舍都变了。</li>
         <li>只算了奶粉这一项，没有算辅食、母乳、营养补充剂。混合喂养的宝宝，实际摄入会比这个数高。</li>
-        <li>按官方比例冲调才有这个结果，冲浓了或冲淡了都不准。</li>
+        <li>按官方比例冲调才有这个结果，冲浓了或冲淡了都不准。算的是「倒进奶瓶的量」，吐奶、剩在瓶底的没有扣。</li>
       </ul>
     </div>
   </details>
@@ -433,6 +455,11 @@
   /* =========================================================
      数据区
      国产粉：营养表按每 100 g 标注，g100 = 每 100 ml 冲调奶液所含奶粉克数
+     w100 = 每 100 ml 冲调奶液需要加多少 ml 水（由罐体喂哺表推出）：
+            卓睿 1 段 210 ml 水 + 7 平勺(30.1 g) → 233 ml 奶液 → 90.0
+            卓睿 2 段 210 ml 水 + 4 平勺(34.4 g) → 236 ml 奶液 → 89.1
+            卓睿 3 段 200 ml 水 + 4 平勺(34.4 g) → 226 ml 奶液 → 88.4
+            珍护 / 德爱 / 牛栏 罐上都直接写「奶粉 + 90 ml 水 = 100 ml 奶液」→ 90
      德爱（德国原装版）：罐体直接按每 100 ml 冲调奶液标注；1+ 段未标示的项填 null
      ========================================================= */
   var DATA = {
@@ -441,11 +468,11 @@
       name: "星飞帆卓睿",
       full: "飞鹤星飞帆卓睿",
       stages: {
-        "1": { label: "1 段", age: "0-6月龄", g100: 12.9, reg: "YP20210033",
+        "1": { label: "1 段", age: "0-6月龄", g100: 12.9, w100: 90.0, reg: "YP20210033",
                per100g: { dha: 97.0, fe: 5.0, ca: 350, va: 360, vd: 13.0, zn: 4.50, proto: 10.0, iodine: 106.0 } },
-        "2": { label: "2 段", age: "6-12月龄", g100: 14.6, reg: "YP20210034",
+        "2": { label: "2 段", age: "6-12月龄", g100: 14.6, w100: 89.1, reg: "YP20210034",
                per100g: { dha: 95.0, fe: 6.0, ca: 450, va: 450, vd: 12.0, zn: 4.00, proto: 11.5, iodine: 90.0 } },
-        "3": { label: "3 段", age: "12-36月龄", g100: 15.2, reg: "YP20220039",
+        "3": { label: "3 段", age: "12-36月龄", g100: 15.2, w100: 88.4, reg: "YP20220039",
                per100g: { dha: 50.0, fe: 6.8, ca: 490, va: 450, vd: 12.0, zn: 4.00, proto: 15.0, iodine: 40.0 } }
       }
     },
@@ -454,11 +481,11 @@
       name: "金领冠珍护",
       full: "伊利金领冠珍护",
       stages: {
-        "1": { label: "1 段", age: "0-6月龄", g100: 12.9, reg: "YP20240040",
+        "1": { label: "1 段", age: "0-6月龄", g100: 12.9, w100: 90.0, reg: "YP20240040",
                per100ml: { dha: 12.9, fe: 0.61, ca: 45, va: 50, vd: 1.66, zn: 0.49, proto: 1.35, iodine: 12.6 } },
-        "2": { label: "2 段", age: "6-12月龄", g100: 13.8, reg: "YP20240041",
+        "2": { label: "2 段", age: "6-12月龄", g100: 13.8, w100: 90.0, reg: "YP20240041",
                per100ml: { dha: 13.8, fe: 0.85, ca: 61, va: 63, vd: 1.71, zn: 0.43, proto: 1.66, iodine: 12.8 } },
-        "3": { label: "3 段", age: "12-36月龄", g100: 14.1, reg: "YP20240042",
+        "3": { label: "3 段", age: "12-36月龄", g100: 14.1, w100: 90.0, reg: "YP20240042",
                per100ml: { dha: 14.1, fe: 0.87, ca: 63, va: 65, vd: 1.69, zn: 0.39, proto: 1.95, iodine: 8.7 } }
       }
     },
@@ -467,13 +494,13 @@
       name: "经典蓝罐",
       full: "德国爱他美经典蓝罐（德国原装版）",
       stages: {
-        "1": { label: "1 段", age: "0-6月龄", g100: 14.1,
+        "1": { label: "1 段", age: "0-6月龄", g100: 14.1, w100: 90.0,
                per100ml: { dha: 17.0, fe: 0.54, ca: 60, va: 60, vd: 1.50, zn: 0.49, proto: 1.40, iodine: 13.0 } },
-        "2": { label: "2 段", age: "6-10月龄", g100: 14.4,
+        "2": { label: "2 段", age: "6-10月龄", g100: 14.4, w100: 90.0,
                per100ml: { dha: 17.0, fe: 1.00, ca: 73, va: 59, vd: 1.70, zn: 0.50, proto: 1.40, iodine: 13.0 } },
-        "3": { label: "3 段", age: "10-12月龄", g100: 14.0,
+        "3": { label: "3 段", age: "10-12月龄", g100: 14.0, w100: 90.0,
                per100ml: { dha: 17.0, fe: 0.99, ca: 71, va: 58, vd: 1.70, zn: 0.49, proto: 1.30, iodine: 13.0 } },
-        "1plus": { label: "1+ 段", age: "12月龄以上", g100: 14.7,
+        "1plus": { label: "1+ 段", age: "12月龄以上", g100: 14.7, w100: 90.0,
                per100ml: { dha: null, fe: 1.40, ca: 130, va: 74, vd: 2.40, zn: null, proto: 1.10, iodine: 16.0 },
                missNote: {
                  dha: "配料表里有鱼油，但罐上没标 DHA 含量，这一项无从核对。",
@@ -486,16 +513,16 @@
       name: "Nutrilon",
       full: "荷兰牛栏（Nutrilon 诺优能·港版直邮）",
       stages: {
-        "1": { label: "1 段", age: "0-6月龄", g100: 13.7,
+        "1": { label: "1 段", age: "0-6月龄", g100: 13.7, w100: 90.0,
                per100ml: { dha: 16.5, fe: 0.53, ca: 58, va: 58, vd: 1.45, zn: 0.48, proto: 1.30, iodine: 13.0 } },
-        "2": { label: "2 段", age: "6-10月龄", g100: 14.4,
+        "2": { label: "2 段", age: "6-10月龄", g100: 14.4, w100: 90.0,
                per100ml: { dha: 17.0, fe: 1.00, ca: 73, va: 59, vd: 1.70, zn: 0.50, proto: 1.40, iodine: 13.0 } },
-        "3": { label: "3 段", age: "10-12月龄", g100: 14.0,
+        "3": { label: "3 段", age: "10-12月龄", g100: 14.0, w100: 90.0,
                per100ml: { dha: 16.5, fe: 0.99, ca: 71, va: 58, vd: 1.65, zn: 0.49, proto: 1.30, iodine: 13.0 } },
-        "4": { label: "4 段", age: "12-24月龄", g100: 15.4,
+        "4": { label: "4 段", age: "12-24月龄", g100: 15.4, w100: 90.0,
                per100ml: { dha: 10.2, fe: 1.40, ca: 136, va: 78, vd: 2.50, zn: null, proto: 1.20, iodine: 16.0 },
                missNote: { zn: "4 段罐上矿物质只标了钙、铁、碘，锌没标；配料表里也没有硫酸锌。" } },
-        "5": { label: "5 段", age: "24-36月龄", g100: 14.7,
+        "5": { label: "5 段", age: "24-36月龄", g100: 14.7, w100: 90.0,
                per100ml: { dha: 9.7, fe: 1.40, ca: 130, va: 74, vd: 2.39, zn: null, proto: 1.10, iodine: 16.0 },
                missNote: { zn: "5 段罐上矿物质只标了钙、铁、碘，锌没标；配料表里也没有硫酸锌。" } }
       }
@@ -557,7 +584,7 @@
       tip: "合成甲状腺激素的原料，直接影响大脑和神经发育。" }
   ];
 
-  var state = { brand: "zhuorui", stage: "1", age: "0-6", vol: 700 };
+  var state = { brand: "zhuorui", stage: "1", age: "0-6", vol: 700, unit: "water", milk: null };
 
   /* ---------- 工具 ---------- */
   function $(id){ return document.getElementById(id); }
@@ -569,6 +596,31 @@
     var out = {};
     for (var k in s.per100g) out[k] = s.per100g[k] * s.g100 / 100;
     return out;
+  }
+
+  /* 水 ⇄ 奶液 换算。罐上的营养值都是「每 100 ml 冲调奶液」，而家长量的是水，
+     两者差约 11%，必须显式折一次，否则所有覆盖率会低一成 */
+  function waterPer100(brand, stage){
+    var w = DATA[brand].stages[stage].w100;
+    return w || 90;
+  }
+  function calcVolume(brand, stage, vol, unit){
+    var w100 = waterPer100(brand, stage);
+    if (unit === "water"){
+      return { water: vol, milk: vol * 100 / w100 };
+    }
+    return { water: vol * w100 / 100, milk: vol };
+  }
+  /* state.milk 是「实际喝进去的奶液量」，是唯一真值；切换单位只换显示，不重新取整，
+     避免 500 水 → 570 奶液 → 504 水 这种来回漂移 */
+  function curVolume(){
+    if (state.milk === null || state.milk === undefined){
+      state.milk = state.unit === "water"
+        ? state.vol * 100 / waterPer100(state.brand, state.stage)
+        : state.vol;
+    }
+    var milk = state.milk;
+    return { water: milk * waterPer100(state.brand, state.stage) / 100, milk: milk };
   }
 
   /* 该段位对应哪一档推荐量：0-6 / 7-12 / 1-3
@@ -629,11 +681,27 @@
 
   function renderVolume(){
     var r = $("volRange");
+    var cv = curVolume();
+    var s = DATA[state.brand].stages[state.stage];
     r.value = state.vol;
     r.style.setProperty("--fill", ((state.vol - 100) / 1100 * 100) + "%");
     $("volNum").textContent = state.vol;
-    var feeds = Math.round(state.vol / 200);
+    $("volUnit").textContent = state.unit === "water" ? "ml 水" : "ml 奶液";
+    var feeds = Math.round(cv.milk / 200);
     $("volNote").textContent = "大约 " + feeds + " 顿";
+    $("unitHint").textContent = state.unit === "water" ? "多数家长按加水算" : "按冲好后的总量算";
+    var btns = $("unitSwitch").getElementsByTagName("button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].setAttribute("aria-pressed", btns[i].dataset.unit === state.unit ? "true" : "false");
+    }
+    var powder = cv.milk * s.g100 / 100;
+    if (state.unit === "water"){
+      $("volConv").innerHTML = "这 " + state.vol + " ml 水按罐上比例冲出来，是 <b>" + fmt(cv.milk, 0) +
+        " ml</b> 奶液，用掉约 <b>" + fmt(powder, 0) + " g</b> 奶粉。下面的营养值按奶液体积算。";
+    } else {
+      $("volConv").innerHTML = "这 " + state.vol + " ml 奶液，是 <b>" + fmt(cv.water, 0) +
+        " ml</b> 水加约 <b>" + fmt(powder, 0) + " g</b> 奶粉冲出来的。";
+    }
   }
 
   /* ---------- 提示 ---------- */
@@ -672,6 +740,7 @@
     var p100 = per100ml(state.brand, state.stage);
     var dri = DRI[state.age];
     var out = {};
+    var milkVol = curVolume().milk;
     NUT.forEach(function(n){
       var per = p100[n.key];
       var ref = dri[n.key];
@@ -680,7 +749,7 @@
                        tag: ref.t, special: !!ref.special, ul: ref.ul };
         return;
       }
-      var intake = per * state.vol / 100;
+      var intake = per * milkVol / 100;
       var pct = intake / ref.v * 100;
       out[n.key] = { intake: intake, ref: ref.v, pct: pct, per100ml: per, tag: ref.t,
                      special: !!ref.special, ul: ref.ul };
@@ -694,13 +763,15 @@
     var s = DATA[state.brand].stages[state.stage];
 
     /* 计算依据那一行 */
-    var basisTxt;
-    if (s.per100ml){
-      basisTxt = "按 " + DATA[state.brand].full + " " + s.label + "（" + s.age + "）罐体标注的「每 100 毫升奶液」营养值，乘以你填的 <b>" + state.vol + " ml</b>。罐上写的是每 100 毫升奶液含 <b>" + s.g100 + " g</b> 奶粉。";
+    var cv = curVolume();
+    var basisTxt = "按 " + DATA[state.brand].full + " " + s.label + "（" + s.age + "）：";
+    if (state.unit === "water"){
+      basisTxt += "你填的 <b>" + state.vol + " ml 水</b>，按罐上比例冲成 <b>" + fmt(cv.milk, 0) + " ml</b> 奶液（每 100 ml 奶液用 " + waterPer100(state.brand, state.stage) + " ml 水、含 " + fmt(s.g100, 1) + " g 奶粉）；";
     } else {
-      basisTxt = "按 " + DATA[state.brand].full + " " + s.label + "（" + s.age + "）官方冲调比例：每 100 ml 奶液含 <b>" + s.g100 + " g</b> 奶粉，你填 <b>" + state.vol + " ml</b>，相当于 " +
-        fmt(s.g100 * state.vol / 100, 0) + " g 奶粉。注册号 " + s.reg + "。";
+      basisTxt += "你填的 <b>" + state.vol + " ml 奶液</b>，相当于 " + fmt(cv.water, 0) + " ml 水 + " + fmt(cv.milk * s.g100 / 100, 0) + " g 奶粉；";
     }
+    basisTxt += "营养值按罐上「每 100 毫升奶液」计。";
+    if (s.reg) basisTxt += " 注册号 " + s.reg + "。";
     basisTxt += " 进度条里的竖线，就是推荐量的位置。";
     $("basis").innerHTML = basisTxt;
 
@@ -944,6 +1015,7 @@
   function setBrand(b){
     state.brand = b;
     if (!DATA[b].stages[state.stage]) state.stage = stageForAge(b, state.age);
+    state.milk = null;
     renderBrands();
     renderStages();
     renderAges();
@@ -958,6 +1030,7 @@
     state.age = driOfStage(state.brand, st);
     /* 月龄联动默认奶量 */
     state.vol = state.age === "0-6" ? 700 : (state.age === "7-12" ? 600 : 500);
+    state.milk = null;
     renderStages();
     renderAges();
     renderVolume();
@@ -970,6 +1043,7 @@
     /* 月龄决定推荐量，也带着段位回到默认对应关系，避免出现「1-3 岁配 1 段」这种不存在的组合 */
     state.stage = stageForAge(state.brand, a);
     state.vol = a === "0-6" ? 700 : (a === "7-12" ? 600 : 500);
+    state.milk = null;
     renderStages();
     renderAges();
     renderVolume();
@@ -978,13 +1052,25 @@
   }
 
   document.addEventListener("click", function(e){
-    var t = e.target.closest ? e.target.closest("[data-brand],[data-stage],[data-age],[data-v]") : null;
+    var t = e.target.closest ? e.target.closest("[data-brand],[data-stage],[data-age],[data-v],[data-unit]") : null;
     if (!t) return;
     if (t.dataset.brand) setBrand(t.dataset.brand);
     else if (t.dataset.stage) setStage(t.dataset.stage);
     else if (t.dataset.age) setAge(t.dataset.age);
+    else if (t.dataset.unit){
+      if (t.dataset.unit === state.unit) return;
+      /* 只换显示单位，实际奶液量不变 */
+      var milk = curVolume().milk;
+      state.unit = t.dataset.unit;
+      var shown = state.unit === "water" ? milk * waterPer100(state.brand, state.stage) / 100 : milk;
+      state.vol = Math.min(1200, Math.max(100, Math.round(shown)));
+      state.milk = milk;
+      renderVolume();
+      renderResults();
+    }
     else if (t.dataset.v !== undefined){
       state.vol = parseInt(t.dataset.v, 10);
+      state.milk = null;
       renderVolume();
       renderResults();
     }
@@ -992,6 +1078,7 @@
 
   $("volRange").addEventListener("input", function(e){
     state.vol = parseInt(e.target.value, 10);
+    state.milk = null;
     renderVolume();
     renderResults();
   });
