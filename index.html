@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>宝宝每日营养素自查器 · 奶粉能覆盖多少</title>
-<meta name="description" content="选奶粉、填每天奶量，算出 DHA、蛋白质、铁、钙、维生素A、维生素D、锌、碘 八项营养素从奶粉里获得了多少，对照中国居民膳食营养素参考摄入量（2023版）。">
+<meta name="description" content="选奶粉或对着罐子自己填，再填每天奶量，算出 DHA、蛋白质、铁、钙、维生素A、维生素D、锌、碘 八项营养素从奶粉里获得了多少，对照中国居民膳食营养素参考摄入量（2023版）。">
 <style>
   :root{
     --bg:#FAF7F2;
@@ -100,6 +100,64 @@
   .brand[aria-pressed="true"]{border-color:var(--accent);background:#FFFDFA;}
   .brand[aria-pressed="true"] .ck{opacity:1;transform:scale(1);}
   .brand[aria-pressed="true"] .nm{color:var(--accent);}
+
+  /* ---------- 自己填 ---------- */
+  .brand.own{grid-column:1 / -1;border-style:dashed;}
+  .brand.own[aria-pressed="true"]{border-style:solid;}
+  .own-form{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;}
+  .own-form.show{display:block;}
+  .own-lead{font-size:12.5px;color:var(--ink-2);margin:0 0 11px;line-height:1.6;}
+  .own-lead b{color:var(--ink);font-weight:600;}
+  .own-photo{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    background:#FCFAF7;border:1px dashed var(--line);border-radius:11px;padding:10px 11px;margin-bottom:12px;
+  }
+  .own-photo .pt{flex:1;min-width:150px;}
+  .own-photo .pt b{display:block;font-size:12.5px;color:var(--ink);}
+  .own-photo .pt span{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.5;}
+  .own-photo label{
+    flex:0 0 auto;flex-shrink:0;background:#fff;border:1px solid var(--accent-line);color:var(--accent);
+    font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;
+  }
+  .own-photo input[type=file]{display:none;}
+  .own-thumb{display:none;width:100%;border-radius:9px;margin-top:10px;border:1px solid var(--line);}
+  .own-thumb.show{display:block;}
+  .own-unit{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px;margin-bottom:12px;width:max-content;}
+  .own-unit button{
+    appearance:none;border:0;background:transparent;font-family:inherit;cursor:pointer;
+    font-size:11.5px;color:var(--ink-3);padding:4px 11px;border-radius:999px;transition:.14s;
+  }
+  .own-unit button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+  .own-mix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;}
+  .own-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .own-cell{background:#FCFAF7;border:1px solid var(--line);border-radius:10px;padding:7px 10px 8px;}
+  .own-cell .lab{display:flex;align-items:baseline;gap:4px;font-size:11px;color:var(--ink-3);margin-bottom:1px;}
+  .own-cell .lab .u{margin-left:auto;}
+  .own-cell input{
+    width:100%;border:0;background:transparent;font-family:inherit;
+    font-size:15.5px;font-weight:600;color:var(--ink);padding:0;outline:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .own-cell input::placeholder{font-weight:400;color:#CFC6B9;}
+  .own-cell:focus-within{border-color:var(--accent-line);background:#fff;}
+  .own-foot{display:flex;align-items:center;gap:10px;margin-top:12px;}
+  .own-foot button{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:12px;
+    background:#fff;border:1px solid var(--line);color:var(--ink-2);
+    border-radius:8px;padding:6px 12px;transition:.14s;
+  }
+  .own-foot button:hover{border-color:var(--accent-line);color:var(--accent);}
+  .own-foot .stat{font-size:11.5px;color:var(--ink-3);margin-left:auto;text-align:right;}
+  .own-stage-note{
+    font-size:12.5px;color:var(--ink-3);line-height:1.6;
+    background:#FCFAF7;border:1px dashed var(--line);border-radius:10px;
+    padding:9px 11px;display:block;width:100%;
+  }
+  .own-empty{
+    grid-column:1 / -1;text-align:center;color:var(--ink-3);font-size:13px;
+    border:1px dashed var(--line);border-radius:12px;padding:26px 16px;line-height:1.7;
+  }
+  .own-empty b{color:var(--ink-2);font-weight:600;}
 
   /* ---------- pills ---------- */
   .pills{display:flex;gap:8px;flex-wrap:wrap;}
@@ -291,7 +349,7 @@
   <div class="wrap">
     <div class="kick"><i></i>葵爸 · 营养自查工具</div>
     <h1>宝宝每天喝进去的营养，<em>够不够</em>？</h1>
-    <p class="lede">选好奶粉、填上每天<b>加多少毫升水</b>（或冲好的奶液量，页面可切换），就能看到 <b>DHA、蛋白质、铁、钙、维生素 A、维 D、锌、碘</b> 这八项，一天里奶粉帮你补到了多少、<b>有没有达到推荐量</b>。按<b>纯奶粉喂养</b>算，推荐量采用《中国居民膳食营养素参考摄入量（2023 版）》婴幼儿三段。</p>
+    <p class="lede">选好奶粉（这四款里没有，就对着罐子自己填）、填上每天<b>加多少毫升水</b>（或冲好的奶液量，页面可切换），就能看到 <b>DHA、蛋白质、铁、钙、维生素 A、维 D、锌、碘</b> 这八项，一天里奶粉帮你补到了多少、<b>有没有达到推荐量</b>。按<b>纯奶粉喂养</b>算，推荐量采用《中国居民膳食营养素参考摄入量（2023 版）》婴幼儿三段。</p>
   </div>
 </header>
 
@@ -317,11 +375,35 @@
         <span class="co">荷兰牛栏</span><span class="nm">Nutrilon</span>
         <span class="ck"><svg viewBox="0 0 12 12"><path d="M2 6.4 4.7 9 10 3.4"/></svg></span>
       </button>
+      <button class="brand own" data-brand="custom" aria-pressed="false">
+        <span class="co">罐子不在这四款里？</span><span class="nm">对着营养表自己填 →</span>
+        <span class="ck"><svg viewBox="0 0 12 12"><path d="M2 6.4 4.7 9 10 3.4"/></svg></span>
+      </button>
+    </div>
+
+    <div class="own-form" id="ownForm">
+      <p class="own-lead">对着罐上的营养成分表，把 <b>8 个数</b> 抄进来就行，单位罐上都有。先看清罐上是「每 100 ml 奶液」还是「每 100 g 奶粉」，选错会差一成。填一项算一项，不用全填，数据只存在你手机里。</p>
+      <div class="own-photo">
+        <div class="pt"><b>先拍一张营养表</b><span>照片只在本地显示，方便你边看边填，不会传到任何服务器。</span></div>
+        <label for="ownPhoto">拍照</label>
+        <input type="file" id="ownPhoto" accept="image/*" capture="environment">
+        <img class="own-thumb" id="ownThumb" alt="营养成分表照片">
+      </div>
+      <div class="own-unit" id="ownUnit">
+        <button data-ownunit="per100ml" aria-pressed="true">每 100 ml 奶液</button>
+        <button data-ownunit="per100g" aria-pressed="false">每 100 g 奶粉</button>
+      </div>
+      <div class="own-mix" id="ownMix"></div>
+      <div class="own-grid" id="ownGrid"></div>
+      <div class="own-foot">
+        <button id="ownClear">清空重填</button>
+        <span class="stat" id="ownStat"></span>
+      </div>
     </div>
   </section>
 
   <!-- 2 段位 -->
-  <section class="panel">
+  <section class="panel" id="stagePanel">
     <div class="step-head"><span class="num">2</span><h2>哪一段</h2><span class="hint" id="stageHint">看罐子上印的适用月龄</span></div>
     <div class="pills" id="stages"></div>
     <div class="notice" id="stageNotice">
@@ -436,6 +518,11 @@
         <li>只算了奶粉这一项，没有算辅食、母乳、营养补充剂。混合喂养的宝宝，实际摄入会比这个数高。</li>
         <li>按官方比例冲调才有这个结果，冲浓了或冲淡了都不准。算的是「倒进奶瓶的量」，吐奶、剩在瓶底的没有扣。</li>
       </ul>
+
+      <h4>七、「自己填」那一版，为什么是手抄而不是自动识别</h4>
+      <p>很多人希望「拍张营养表照片，自动读出来」。技术上浏览器里能做文字识别，但<b>表格识别不靠谱</b>：一格里常有两列（每 100 g / 每 100 ml）、单位混着 mg 和 μg、μg 和小数点容易读丢。这种表错一位数，结论就从「够」变成「不够」，比不填更危险。
+      <br>所以这里走的是<b>拍照对照 + 手抄</b>：照片只在你自己手机上显示（不上传、不联网），你看着照片把数抄进下面几格，抄完立刻出结果。填一项算一项，没填的显示「未标示」，不参与判断。
+      <br>抄的时候注意两点：<b>一是看清罐上是「每 100 ml 奶液」还是「每 100 g 奶粉」</b>，选错差一成以上；<b>二是别抄「每份」或「每 100 kJ」那一列</b>，单位对不上会算错。</p>
     </div>
   </details>
 
@@ -526,6 +613,15 @@
                per100ml: { dha: 9.7, fe: 1.40, ca: 130, va: 74, vd: 2.39, zn: null, proto: 1.10, iodine: 16.0 },
                missNote: { zn: "5 段罐上矿物质只标了钙、铁、碘，锌没标；配料表里也没有硫酸锌。" } }
       }
+    },
+    /* 用户自己填的那一款：per100ml 由表单实时写入，空着的项一律 null（页面显示「未标示」，不参与判断） */
+    custom: {
+      co: "自己填",
+      name: "对着罐子填",
+      full: "你自己填的那一款",
+      stages: {
+        "1": { label: "自定义", age: "按上面选的月龄", g100: 13, w100: 90, per100ml: {} }
+      }
     }
   };
 
@@ -585,6 +681,83 @@
   ];
 
   var state = { brand: "zhuorui", stage: "1", age: "0-6", vol: 700, unit: "water", milk: null };
+
+  /* =========================================================
+     自己填的那一款
+     ========================================================= */
+  var OWN = { unit: "per100ml", vals: {}, g100: "13", w100: "90" };
+  var OWN_STORE = "fnc-own-v1";
+
+  var OWN_FIELDS = NUT.map(function(n){
+    var step = (n.key === "fe" || n.key === "vd" || n.key === "zn") ? "0.01"
+             : (n.key === "proto" ? "0.1" : "1");
+    return { key: n.key, name: n.name, unit: n.key === "va" ? "μg" : n.unit, step: step };
+  });
+
+  function renderOwnForm(){
+    $("ownMix").innerHTML =
+      '<div class="own-cell"><div class="lab">每 100 ml 奶液含奶粉<span class="u">g</span></div>' +
+        '<input type="number" inputmode="decimal" step="0.1" min="0" max="30" id="ownG" value="' + OWN.g100 + '" placeholder="13"></div>' +
+      '<div class="own-cell"><div class="lab">每 100 ml 奶液用水<span class="u">ml</span></div>' +
+        '<input type="number" inputmode="decimal" step="1" min="40" max="120" id="ownW" value="' + OWN.w100 + '" placeholder="90"></div>';
+
+    var g = "";
+    OWN_FIELDS.forEach(function(f){
+      var v = OWN.vals[f.key] === undefined ? "" : OWN.vals[f.key];
+      g += '<div class="own-cell"><div class="lab">' + f.name + '<span class="u">' + f.unit + '</span></div>' +
+           '<input type="number" inputmode="decimal" step="' + f.step + '" min="0" ' +
+           'data-ownkey="' + f.key + '" value="' + v + '" placeholder="—"></div>';
+    });
+    $("ownGrid").innerHTML = g;
+
+    var btns = $("ownUnit").getElementsByTagName("button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].setAttribute("aria-pressed", btns[i].dataset.ownunit === OWN.unit ? "true" : "false");
+    }
+  }
+
+  /* 把表单读进 DATA.custom，空着的项 = null（页面显示未标示，不参与判断） */
+  function syncOwn(){
+    var p = {}, filled = 0, g100 = parseFloat(OWN.g100), w100 = parseFloat(OWN.w100);
+    if (!(g100 > 0)) g100 = 13;
+    if (!(w100 > 0)) w100 = 90;
+    OWN_FIELDS.forEach(function(f){
+      var el = $("ownGrid").querySelector('[data-ownkey="' + f.key + '"]');
+      var raw = el ? String(el.value).trim() : "";
+      OWN.vals[f.key] = raw;
+      var num = parseFloat(raw);
+      if (raw === "" || isNaN(num)){ p[f.key] = null; return; }
+      filled++;
+      p[f.key] = OWN.unit === "per100g" ? num * g100 / 100 : num;
+    });
+    var st = DATA.custom.stages["1"];
+    st.per100ml = p;
+    st.g100 = g100;
+    st.w100 = w100;
+    st.age = DRI[state.age].label;
+    $("ownStat").textContent = filled
+      ? ("已填 " + filled + " 项" + (OWN.unit === "per100g" ? " · 已按每 100 g 折成每 100 ml 奶液" : ""))
+      : "还没填，先抄一项试试";
+    saveOwn();
+    return filled;
+  }
+
+  function saveOwn(){
+    try{ localStorage.setItem(OWN_STORE, JSON.stringify(OWN)); }catch(e){}
+  }
+  function loadOwn(){
+    try{
+      var raw = localStorage.getItem(OWN_STORE);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o) return;
+      OWN.unit = o.unit === "per100g" ? "per100g" : "per100ml";
+      OWN.vals = o.vals || {};
+      OWN.g100 = o.g100 || "13";
+      OWN.w100 = o.w100 || "90";
+    }catch(e){}
+  }
+
 
   /* ---------- 工具 ---------- */
   function $(id){ return document.getElementById(id); }
@@ -661,6 +834,11 @@
 
   function renderStages(){
     var box = $("stages");
+    if (state.brand === "custom"){
+      box.innerHTML = '<span class="own-stage-note">自己填的这款不分段，按上面选的月龄对照推荐量。</span>';
+      $("stageHint").textContent = "自定义";
+      return;
+    }
     var s = DATA[state.brand].stages;
     var html = "";
     for (var k in s){
@@ -708,7 +886,9 @@
   function renderNotice(){
     var el = $("stageNotice"), tx = $("stageNoticeText");
     var b = state.brand, msg = "";
-    if (b === "deai"){
+    if (b === "custom"){
+      msg = "这一版是你自己填的：数值以罐上标签为准，我不做核对。填错一位数，结论就会跟着变，建议对着照片再核一眼。";
+    } else if (b === "deai"){
       if (state.stage === "1plus"){
         msg = "「1+」是儿童成长奶粉，不是婴幼儿配方奶粉。罐上只标了钙、铁、碘三项矿物质，DHA 和锌没有标，这两项不参与判断。";
       } else if (state.stage === "3"){
@@ -764,16 +944,31 @@
 
     /* 计算依据那一行 */
     var cv = curVolume();
-    var basisTxt = "按 " + DATA[state.brand].full + " " + s.label + "（" + s.age + "）：";
+    var ownMode = state.brand === "custom";
+    var basisTxt = ownMode
+      ? ("按你自己填的标签值（" + (OWN.unit === "per100g" ? "每 100 g 奶粉，已按每 100 ml 奶液含 " + fmt(s.g100, 1) + " g 折算" : "每 100 ml 奶液") + "）：")
+      : ("按 " + DATA[state.brand].full + " " + s.label + "（" + s.age + "）：");
     if (state.unit === "water"){
       basisTxt += "你填的 <b>" + state.vol + " ml 水</b>，按罐上比例冲成 <b>" + fmt(cv.milk, 0) + " ml</b> 奶液（每 100 ml 奶液用 " + waterPer100(state.brand, state.stage) + " ml 水、含 " + fmt(s.g100, 1) + " g 奶粉）；";
     } else {
       basisTxt += "你填的 <b>" + state.vol + " ml 奶液</b>，相当于 " + fmt(cv.water, 0) + " ml 水 + " + fmt(cv.milk * s.g100 / 100, 0) + " g 奶粉；";
     }
-    basisTxt += "营养值按罐上「每 100 毫升奶液」计。";
+    basisTxt += ownMode ? "营养值按你填的每 100 毫升奶液计。" : "营养值按罐上「每 100 毫升奶液」计。";
     if (s.reg) basisTxt += " 注册号 " + s.reg + "。";
     basisTxt += " 进度条里的竖线，就是推荐量的位置。";
     $("basis").innerHTML = basisTxt;
+
+    /* 自己填的那款：一项都没填时给空状态，不摆一排「未标示」 */
+    var filledCnt = 0;
+    NUT.forEach(function(n){ if (!res[n.key].missing) filledCnt++; });
+    if (ownMode && filledCnt === 0){
+      $("summary").innerHTML = "还没填数字 · 先在上面抄一项";
+      $("grid").innerHTML = '<div class="own-empty"><b>把罐上那几个数抄进来</b><br>' +
+        '填一项就算一项，没填的显示「未标示」、不参与判断。<br>' +
+        '数据只存在你自己的手机里，不会上传。</div>';
+      $("insights").innerHTML = "";
+      return;
+    }
 
     /* 概览 */
     var judged = NUT.filter(function(n){ return !res[n.key].missing; });
@@ -803,12 +998,12 @@
 
       /* 罐上没标这一项：不做判断，明说 */
       if (r.missing){
-        var mn = (s.missNote && s.missNote[n.key]) || "本品罐体营养表没有列出这一项。";
+        var mn = (s.missNote && s.missNote[n.key]) || (state.brand === "custom" ? "这一项你没填，空着就不参与判断。" : "本品罐体营养表没有列出这一项。");
         html += '<div class="nut" style="--st:var(--neutral);--st-soft:var(--neutral-soft)">' +
           '<div class="nut-top"><span class="nut-name">' + n.name + '</span>' +
             '<span class="tag">未标示</span></div>' +
           '<div class="nut-val nut-val-miss">—<small>' + unitLabel + '</small></div>' +
-          '<div class="nut-sub">罐上没标含量 · 不做判断</div>' +
+          '<div class="nut-sub">' + (state.brand === 'custom' ? '没填 · 不做判断' : '罐上没标含量 · 不做判断') + '</div>' +
           '<div class="bar"><div class="bar-special"></div></div>' +
           '<div class="nut-note">' + mn + '</div>' +
         '</div>';
@@ -895,7 +1090,8 @@
     var age = state.age, b = state.brand, s = state.stage;
 
     /* 0–6 月：纯奶粉喂养下，钙铁锌的结论是「够」 */
-    if (age === "0-6"){
+    if (age === "0-6" && !res.fe.missing && !res.ca.missing && !res.zn.missing &&
+        res.fe.pct >= 100 && res.ca.pct >= 100 && res.zn.pct >= 100){
       list.push({ k: "good", n: "1", h: "铁、钙、锌：够了，而且是远超",
         p: "按纯奶粉喂养算，这个奶量下三项全部超过 DRIs 的推荐量，铁甚至是母乳 AI 的十几倍。这不是补过头——这一档的 AI 是按母乳定的（母乳含铁极少、但吸收率极高），配方奶吸收率低得多，国标才要求加大投料。所以这三项看「够不够」就行，倍数不用管。"
       });
@@ -919,8 +1115,13 @@
 
     /* 2. DHA */
     if (res.dha.missing){
-      list.push({ k: "warn", n: String(list.length+1), h: "1+ 段没标 DHA，这件事要自己盯",
-        p: "这款儿童奶粉的配料表里有鱼油，但营养表只列了钙、铁、碘三项矿物质，DHA 含量没标。多数国家的法规不强制成长奶粉标这一项，所以标不出来不代表没有，只是家长没法从罐上核对。喝这一段的宝宝，每周安排 2–3 次深海鱼最稳妥。" });
+      if (b === "custom"){
+        list.push({ k: "", n: String(list.length+1), h: "DHA 这一项你没填，先空着",
+          p: "罐上如果没标 DHA，这一项就没法核对——标不出来不代表没有，多数成长奶粉不强制标这一项。可以看配料表里有没有鱼油或藻油，每周安排 2–3 次深海鱼最稳妥。" });
+      } else {
+        list.push({ k: "warn", n: String(list.length+1), h: "1+ 段没标 DHA，这件事要自己盯",
+          p: "这款儿童奶粉的配料表里有鱼油，但营养表只列了钙、铁、碘三项矿物质，DHA 含量没标。多数国家的法规不强制成长奶粉标这一项，所以标不出来不代表没有，只是家长没法从罐上核对。喝这一段的宝宝，每周安排 2–3 次深海鱼最稳妥。" });
+      }
     } else if (res.dha.pct < 85){
       var line = "这个奶量下，奶粉覆盖了 " + Math.round(res.dha.pct) + "% 的 DHA。";
       var d1 = per100ml(state.brand, "1").dha;
@@ -936,7 +1137,7 @@
     }
 
     /* 3. 蛋白质 */
-    if (res.proto.pct < 80){
+    if (!res.proto.missing && res.proto.pct < 80){
       var ppLine = "这个奶量下奶粉只覆盖 " + Math.round(res.proto.pct) + "% 的蛋白质。";
       if (age === "0-6"){
         ppLine += "这一档的 AI 是按母乳定的（每天 9 克），配方奶的蛋白质密度比母乳高，所以正常奶量是够的；这里不够，说明奶量本身偏少。";
@@ -949,7 +1150,7 @@
     }
 
     /* 4. 碘 */
-    if (res.iodine.pct < 85){
+    if (!res.iodine.missing && res.iodine.pct < 85){
       var ioLine = "这个奶量下奶粉只覆盖 " + Math.round(res.iodine.pct) + "% 的碘。";
       var io1 = per100ml(state.brand, "1").iodine;
       if (io1 && res.iodine.per100ml < io1 * 0.8){
@@ -964,28 +1165,30 @@
     }
 
     /* 5. 钙 */
-    if (age === "1-3" && res.ca.pct < 85){
+    if (age === "1-3" && !res.ca.missing && res.ca.pct < 85){
       list.push({ k: "", n: String(list.length+1), h: "1 岁后钙的缺口，要靠食物补",
         p: "1–3 岁每天要 500 毫克钙，官方建议每天 500 ml 奶制品。按这个奶量，奶粉覆盖 " +
            Math.round(res.ca.pct) + "%，剩下的用酸奶、奶酪、豆腐、绿叶菜补，比单纯加奶量更好操作。" });
     }
 
-    /* 4. 维生素 D —— 永远提示 */
-    var vdLine;
-    if (res.vd.ul && res.vd.intake > res.vd.ul){
-      vdLine = "这个奶量下奶粉提供的维生素 D 已经超过每天 " + fmt(res.vd.ul, 0) + " μg 的可耐受最高量。这一项绝对不要再叠加补充剂，先跟儿保医生确认。";
-    } else if (res.vd.pct >= 130){
-      vdLine = "这个奶量下奶粉已经提供了 " + fmt(res.vd.intake, 1) + " μg 维生素 D，超过了每天 10 μg 的推荐量。如果再额外补 400 IU（10 μg），两项加起来会接近甚至超过 20 μg 的可耐受最高量，加不加、加多少，先和儿保医生确认。";
-    } else if (res.vd.pct >= 95){
-      vdLine = "这个奶量下奶粉已经提供了 " + fmt(res.vd.intake, 1) + " μg 维生素 D，刚好接近每天 10 μg 的推荐量。如果还要额外补 400 IU（10 μg），两项加起来会靠近 20 μg 的上限，具体加不加、加多少，先问儿保医生。";
-    } else {
-      vdLine = "奶粉提供 " + fmt(res.vd.intake, 1) + " μg，离 10 μg 还差一截。中国儿科常规是出生数天后每天补 400 IU（10 μg），配方奶喂养也一样，这一项基本靠补充剂而不是靠奶。";
+    /* 4. 维生素 D —— 永远提示（自己填的那款没填就不判断） */
+    if (!res.vd.missing){
+      var vdLine;
+      if (res.vd.ul && res.vd.intake > res.vd.ul){
+        vdLine = "这个奶量下奶粉提供的维生素 D 已经超过每天 " + fmt(res.vd.ul, 0) + " μg 的可耐受最高量。这一项绝对不要再叠加补充剂，先跟儿保医生确认。";
+      } else if (res.vd.pct >= 130){
+        vdLine = "这个奶量下奶粉已经提供了 " + fmt(res.vd.intake, 1) + " μg 维生素 D，超过了每天 10 μg 的推荐量。如果再额外补 400 IU（10 μg），两项加起来会接近甚至超过 20 μg 的可耐受最高量，加不加、加多少，先和儿保医生确认。";
+      } else if (res.vd.pct >= 95){
+        vdLine = "这个奶量下奶粉已经提供了 " + fmt(res.vd.intake, 1) + " μg 维生素 D，刚好接近每天 10 μg 的推荐量。如果还要额外补 400 IU（10 μg），两项加起来会靠近 20 μg 的上限，具体加不加、加多少，先问儿保医生。";
+      } else {
+        vdLine = "奶粉提供 " + fmt(res.vd.intake, 1) + " μg，离 10 μg 还差一截。中国儿科常规是出生数天后每天补 400 IU（10 μg），配方奶喂养也一样，这一项基本靠补充剂而不是靠奶。";
+      }
+      list.push({ k: res.vd.pct >= 130 ? "warn" : (res.vd.pct >= 95 ? "" : "warn"),
+        n: String(list.length + 1),
+        h: res.vd.pct >= 130 ? "维生素 D 超过推荐量了，别再叠加"
+          : (res.vd.pct >= 95 ? "维生素 D 已经够了，加补充剂前先算总数" : "维生素 D 要看补充剂，不是看奶"),
+        p: vdLine });
     }
-    list.push({ k: res.vd.pct >= 130 ? "warn" : (res.vd.pct >= 95 ? "" : "warn"),
-      n: String(list.length + 1),
-      h: res.vd.pct >= 130 ? "维生素 D 超过推荐量了，别再叠加"
-        : (res.vd.pct >= 95 ? "维生素 D 已经够了，加补充剂前先算总数" : "维生素 D 要看补充剂，不是看奶"),
-      p: vdLine });
 
     /* 5. 维生素 A 上限 */
     if (res.va.ul && res.va.intake > res.va.ul * 0.9){
@@ -1014,7 +1217,15 @@
   /* ---------- 交互 ---------- */
   function setBrand(b){
     state.brand = b;
-    if (!DATA[b].stages[state.stage]) state.stage = stageForAge(b, state.age);
+    if (b === "custom"){
+      state.stage = "1";
+      $("ownForm").classList.add("show");
+      renderOwnForm();
+      syncOwn();
+    } else {
+      $("ownForm").classList.remove("show");
+      if (!DATA[b].stages[state.stage]) state.stage = stageForAge(b, state.age);
+    }
     state.milk = null;
     renderBrands();
     renderStages();
@@ -1052,11 +1263,20 @@
   }
 
   document.addEventListener("click", function(e){
-    var t = e.target.closest ? e.target.closest("[data-brand],[data-stage],[data-age],[data-v],[data-unit]") : null;
+    var t = e.target.closest ? e.target.closest("[data-brand],[data-stage],[data-age],[data-v],[data-unit],[data-ownunit]") : null;
     if (!t) return;
     if (t.dataset.brand) setBrand(t.dataset.brand);
     else if (t.dataset.stage) setStage(t.dataset.stage);
     else if (t.dataset.age) setAge(t.dataset.age);
+    else if (t.dataset.ownunit){
+      if (t.dataset.ownunit === OWN.unit) return;
+      OWN.unit = t.dataset.ownunit;
+      renderOwnForm();
+      syncOwn();
+      state.milk = null;
+      renderVolume();
+      renderResults();
+    }
     else if (t.dataset.unit){
       if (t.dataset.unit === state.unit) return;
       /* 只换显示单位，实际奶液量不变 */
@@ -1083,7 +1303,37 @@
     renderResults();
   });
 
+  /* 自己填的表单：边输边算，不回填 DOM，避免输入时丢焦点 */
+  $("ownForm").addEventListener("input", function(e){
+    var t = e.target;
+    if (t.id === "ownG") OWN.g100 = t.value;
+    else if (t.id === "ownW") OWN.w100 = t.value;
+    syncOwn();
+    state.milk = null;
+    renderVolume();
+    renderResults();
+  });
+
+  $("ownClear").addEventListener("click", function(){
+    OWN.vals = {}; OWN.g100 = "13"; OWN.w100 = "90";
+    renderOwnForm();
+    syncOwn();
+    state.milk = null;
+    renderVolume();
+    renderResults();
+  });
+
+  $("ownPhoto").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    $("ownThumb").src = URL.createObjectURL(f);
+    $("ownThumb").classList.add("show");
+  });
+
   /* ---------- 启动 ---------- */
+  loadOwn();
+  renderOwnForm();
+  syncOwn();
   renderBrands();
   renderStages();
   renderAges();
