@@ -91,6 +91,17 @@
   .brand:active{transform:scale(.985);}
   .brand .co{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:2px;}
   .brand .nm{display:block;font-size:13.5px;font-weight:600;line-height:1.35;}
+  /* 特殊医学用途配方：卡片打「特医」标记，组前加一条分隔说明 */
+  .brand .smf{
+    display:inline-block;margin-left:5px;padding:0 4px;border-radius:4px;
+    font-size:9px;font-weight:600;font-style:normal;line-height:14px;
+    vertical-align:1.5px;background:var(--warn-soft);color:var(--warn);letter-spacing:0;
+  }
+  .brand-sep{
+    grid-column:1 / -1;display:flex;align-items:center;gap:9px;
+    margin:9px 0 1px;font-size:10.5px;color:var(--ink-3);letter-spacing:.03em;
+  }
+  .brand-sep::before,.brand-sep::after{content:"";flex:1;height:1px;background:var(--line);}
   .brand .ck{
     position:absolute;top:9px;right:9px;width:16px;height:16px;border-radius:50%;
     background:var(--accent);opacity:0;transform:scale(.6);transition:.18s;
@@ -288,6 +299,8 @@
   @media (max-width:430px){
     .brands{grid-template-columns:1fr 1fr;}
     .brand .nm{font-size:13px;}
+    .brand-sep{font-size:9.5px;gap:7px;}
+    .brand .smf{font-size:8.5px;line-height:13px;margin-left:4px;}
   }
   @media (max-width:352px){
     .grid{grid-template-columns:1fr;}
@@ -418,12 +431,13 @@
         <span class="co">森宝 Semper</span><span class="nm">经典盒装</span>
         <span class="ck"><svg viewBox="0 0 12 12"><path d="M2 6.4 4.7 9 10 3.4"/></svg></span>
       </button>
+      <div class="brand-sep"><span>特殊医学用途配方 · 牛奶蛋白过敏专用</span></div>
       <button class="brand" data-brand="neocate" aria-pressed="false">
-        <span class="co">纽迪希亚</span><span class="nm">纽康特 氨基酸</span>
+        <span class="co">纽迪希亚 · 氨基酸</span><span class="nm">纽康特<i class="smf">特医</i></span>
         <span class="ck"><svg viewBox="0 0 12 12"><path d="M2 6.4 4.7 9 10 3.4"/></svg></span>
       </button>
       <button class="brand" data-brand="pepti" aria-pressed="false">
-        <span class="co">纽迪希亚</span><span class="nm">纽太特 深度水解</span>
+        <span class="co">纽迪希亚 · 深度水解</span><span class="nm">纽太特<i class="smf">特医</i></span>
         <span class="ck"><svg viewBox="0 0 12 12"><path d="M2 6.4 4.7 9 10 3.4"/></svg></span>
       </button>
     </div>
