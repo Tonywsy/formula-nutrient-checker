@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>奶粉横向对比 · 2–3 款营养素并排看</title>
+<meta name="description" content="选择 2–3 款奶粉，按同一月龄档和奶量并排比较 DHA、蛋白质、铁、钙、维生素A、维生素D、锌、碘八项营养素。数据与自查器同源。">
+<style>
+  :root{
+    --bg:#FAF7F2;
+    --card:#FFFFFF;
+    --line:#EDE5D9;
+    --line-2:#F5EFE6;
+    --ink:#3B3530;
+    --ink-2:#6E665D;
+    --ink-3:#A29889;
+    --accent:#C4763F;
+    --accent-soft:#F7E9DC;
+    --accent-line:#E3C7AC;
+    --good:#4F8B71;
+    --good-soft:#E8F1EC;
+    --warn:#C78742;
+    --warn-soft:#FAEEDF;
+    --low:#BE6154;
+    --low-soft:#F9E7E4;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(59,53,48,.04), 0 8px 24px -12px rgba(59,53,48,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;padding:0 0 48px;overflow-x:hidden;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px;}
+  header{
+    padding:26px 0 18px;
+    background:
+      radial-gradient(120% 90% at 85% -20%, #F3E3D3 0%, rgba(243,227,211,0) 60%),
+      radial-gradient(100% 80% at 0% 0%, #EAF0E9 0%, rgba(234,240,233,0) 55%);
+  }
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);text-decoration:none;margin-bottom:12px;}
+  .back:hover{text-decoration:underline;}
+  .kick{
+    display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.06em;color:var(--accent);
+    background:#fff;border:1px solid var(--accent-line);padding:5px 11px;border-radius:999px;margin-bottom:12px;
+  }
+  .kick i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block;}
+  h1{font-size:25px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em;font-weight:700;}
+  h1 em{font-style:normal;color:var(--accent);}
+  .lede{color:var(--ink-2);font-size:14px;margin:0;max-width:44em;}
+  .lede b{color:var(--ink);font-weight:600;}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:var(--shadow);}
+  .control-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-2);min-width:0;}
+  .field select,.field input{
+    font-family:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;outline:none;min-width:0;
+  }
+  .field select:focus,.field input:focus{border-color:var(--accent-line);}
+  .field input{width:110px;}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;}
+  .seg button{
+    appearance:none;border:0;background:transparent;font-family:inherit;font-size:12px;color:var(--ink-2);
+    padding:8px 12px;cursor:pointer;white-space:nowrap;
+  }
+  .seg button.on{background:var(--ink);color:#fff;}
+  .hint{font-size:12px;color:var(--ink-3);margin:9px 0 0;}
+  .mini-btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-family:inherit;font-size:12px;border-radius:999px;padding:8px 11px;cursor:pointer;white-space:nowrap;}
+  .mini-btn:hover{border-color:var(--accent-line);color:var(--accent);}
+
+  .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0;}
+  .pick{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow);min-width:0;}
+  .pick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;}
+  .pick-no{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.04em;}
+  .remove{appearance:none;border:0;background:transparent;color:var(--ink-3);font-size:11px;cursor:pointer;padding:2px 0;font-family:inherit;}
+  .remove:hover{color:var(--low);}
+  .pick label{display:block;font-size:11px;color:var(--ink-3);margin-bottom:7px;}
+  .pick select{width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px;outline:none;}
+  .pick select:focus{border-color:var(--accent-line);}
+  .add{
+    appearance:none;border:1px dashed var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    font-family:inherit;font-size:13px;font-weight:600;border-radius:14px;padding:12px;cursor:pointer;width:100%;
+  }
+  .add:hover{border-style:solid;}
+
+  .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0;}
+  .sum-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;box-shadow:var(--shadow);}
+  .sum-card .name{font-size:12.5px;font-weight:600;line-height:1.35;min-height:34px;}
+  .sum-card .stage{font-size:11px;color:var(--ink-3);margin-top:2px;}
+  .sum-card .count{font-size:22px;font-weight:700;color:var(--accent);line-height:1.2;margin-top:7px;}
+  .sum-card .count small{font-size:11px;font-weight:400;color:var(--ink-3);margin-left:2px;}
+  .sum-card .sub{font-size:11px;color:var(--ink-3);margin-top:2px;}
+  .sum-card .dup{font-size:11px;color:var(--low);margin-top:4px;}
+
+  .table-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px 8px;box-shadow:var(--shadow);margin:14px 0;}
+  .table-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .table-head h2{font-size:15px;margin:0;font-weight:600;}
+  .table-note{font-size:11.5px;color:var(--ink-3);margin-top:2px;}
+  .legend{font-size:11px;color:var(--ink-3);white-space:nowrap;}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:#FFF3E5;border:1px solid #F1D7BD;vertical-align:-1px;margin-right:3px;}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:middle;}
+  tr:last-child td{border-bottom:0;}
+  th{font-size:11.5px;color:var(--ink-2);font-weight:600;border-bottom:1px solid var(--line);}
+  th small{display:block;font-size:10.5px;color:var(--ink-3);font-weight:400;margin-top:2px;}
+  th:first-child,td:first-child{width:27%;}
+  .row-name b{display:block;font-size:13px;font-weight:600;line-height:1.3;}
+  .row-name small{display:block;font-size:10.5px;color:var(--ink-3);line-height:1.35;margin-top:2px;}
+  td b{font-size:13.5px;font-variant-numeric:tabular-nums;}
+  td small{font-size:10.5px;color:var(--ink-3);margin-left:2px;}
+  .bar{height:5px;border-radius:999px;background:#F3EEE7;overflow:hidden;margin-top:5px;}
+  .bar i{display:block;height:100%;border-radius:999px;background:var(--accent);opacity:.75;}
+  td.ok .bar i{background:var(--good);}
+  td.near .bar i{background:var(--warn);}
+  td.low .bar i{background:var(--low);}
+  td.win{background:#FFF7EE;}
+  td.win b{color:var(--accent);}
+  td.missing{color:var(--ink-3);}
+  td.missing b{font-size:15px;color:var(--ink-3);font-weight:400;}
+  .pct{display:block;font-size:10.5px;color:var(--ink-3);margin-top:2px;font-variant-numeric:tabular-nums;}
+  .foot{font-size:12px;color:var(--ink-2);margin:16px 0 0;line-height:1.7;}
+  .foot b{color:var(--ink);}
+  .disclaimer{font-size:12px;color:var(--ink-2);border-top:1px solid var(--line);margin-top:22px;padding-top:14px;line-height:1.7;}
+  .disclaimer b{color:var(--ink);}
+  @media (max-width:720px){
+    .wrap{padding:0 14px;}
+    .picks{grid-template-columns:1fr;}
+    .summary{grid-template-columns:1fr;}
+    .sum-card .name{min-height:0;}
+    .table-card{padding:10px 8px 6px;}
+    th,td{padding:8px 4px;}
+    th:first-child,td:first-child{width:28%;}
+    .legend{white-space:normal;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="index.html">← 回营养素自查器</a>
+    <div class="kick"><i></i>葵爸 · 奶粉对比</div>
+    <h1>选 2–3 款奶粉，<em>八项营养素并排看</em></h1>
+    <p class="lede">同一月龄档、同一奶量下，比较 <b>每 100 ml 含量</b>，或者看 <b>每天喝进去覆盖了推荐量的多少</b>。数据与自查器同源，切换 2 款 / 3 款都行。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <div class="control-row">
+      <label class="field">宝宝月龄档
+        <select id="age"></select>
+      </label>
+      <label class="field">每天喝多少 ml 奶液
+        <input id="vol" type="number" min="100" max="1200" step="10" value="700">
+      </label>
+      <div class="field">看哪种口径
+        <div class="seg" id="mode">
+          <button type="button" data-mode="per100" class="on">每 100 ml</button>
+          <button type="button" data-mode="daily">每天 / 推荐量</button>
+        </div>
+      </div>
+      <button type="button" class="mini-btn" id="autoStage">按当前月龄匹配段位</button>
+    </div>
+    <p class="hint">奶量按「冲好的奶液」算，不是加水；切换「每天 / 推荐量」后，百分比 = 每天从奶里喝到的量 ÷ 该月龄档推荐量。</p>
+  </section>
+
+  <section class="picks" id="picks"></section>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="table-card">
+    <div class="table-head">
+      <div>
+        <h2>八项营养素并排对比</h2>
+        <div class="table-note" id="tableNote"></div>
+      </div>
+      <div class="legend"><i></i>橙色底＝该行最高，不代表更适合</div>
+    </div>
+    <div class="table-wrap">
+      <table id="cmp">
+        <thead id="cmpHead"></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot" id="dhaNote"></p>
+
+  <div class="disclaimer">
+    <p><b>这是一张参考表，不是体检报告。</b>它按纯奶粉喂养回答「奶粉这一块提供了多少、够不够」，不代表宝宝体内够不够；吸收率、个体差异、辅食结构都会影响结果。判断要不要补、补多少，请以儿保医生的意见为准。</p>
+    <p><b>奶粉不能替代母乳。母乳是婴儿最理想的食物。</b>在母乳不足或无法母乳喂养时，才选用符合国家标准的配方奶粉。</p>
+  </div>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var AGE_KEYS = Object.keys(DRI);
+  var state = {
+    age: "0-6",
+    vol: 700,
+    mode: "per100",
+    slots: [
+      { brand: "zhuorui", stage: "1" },
+      { brand: "lingyi", stage: "1" },
+      { brand: "illuma", stage: "1" }
+    ]
+  };
+
+  function fmtNum(v){
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    if (v >= 10) return String(Math.round(v * 10) / 10);
+    return String(Math.round(v * 100) / 100);
+  }
+  function fmt1(v){
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    var n = Math.round(v * 10) / 10;
+    return String(n);
+  }
+  function per100ml(brand, stage){
+    var s = DATA[brand].stages[stage];
+    if (s.per100ml) return s.per100ml;
+    var out = {};
+    for (var k in s.per100g) out[k] = s.per100g[k] * s.g100 / 100;
+    return out;
+  }
+  function pickStage(brand, prefer){
+    var keys = Object.keys(DATA[brand].stages);
+    if (DATA[brand].stages[prefer]) return prefer;
+    if (/^(2|3|4|5|1plus)$/.test(prefer)) return keys[keys.length - 1];
+    return keys[0];
+  }
+  function stageForAge(brand, age){
+    var keys = Object.keys(DATA[brand].stages);
+    if (age === "3" || age === "4-5" || age === "6"){
+      for (var i = 0; i < keys.length; i++){
+        var s0 = DATA[brand].stages[keys[i]];
+        if (!s0.span && parseInt(s0.age, 10) >= 36) return keys[i];
+      }
+    }
+    var target = age === "0-6" ? "0-6" : (age === "7-12" ? "7-12" : "1-2");
+    for (var j = 0; j < keys.length; j++){
+      var s = DATA[brand].stages[keys[j]];
+      if (s.span) continue;
+      var m = parseInt(s.age, 10);
+      if (target === "0-6" && m === 0) return keys[j];
+      if (target === "7-12" && m > 0 && m < 12) return keys[j];
+      if (target === "1-2" && m >= 12 && m < 36) return keys[j];
+    }
+    return keys[keys.length - 1];
+  }
+  function brandName(slot){
+    return DATA[slot.brand].co + " · " + DATA[slot.brand].name;
+  }
+  function brandOptions(cur){
+    return Object.keys(DATA).map(function(k){
+      return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" +
+        DATA[k].co + " · " + DATA[k].name + "</option>";
+    }).join("");
+  }
+  function stageOptions(brand, cur){
+    var st = DATA[brand].stages;
+    return Object.keys(st).map(function(k){
+      return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" +
+        st[k].label + " · " + st[k].age + "</option>";
+    }).join("");
+  }
+
+  function renderAgeOptions(){
+    $("age").innerHTML = AGE_KEYS.map(function(k){
+      return '<option value="' + k + '"' + (k === state.age ? " selected" : "") + ">" + DRI[k].label + "</option>";
+    }).join("");
+  }
+
+  function renderPicks(){
+    var html = "";
+    state.slots.forEach(function(slot, i){
+      html += '<div class="pick">' +
+        '<div class="pick-head"><span class="pick-no">第 ' + (i + 1) + ' 款</span>' +
+        (state.slots.length > 2 ? '<button type="button" class="remove" data-remove="' + i + '">移除</button>' : '') +
+        '</div>' +
+        '<label>品牌<select data-brand-idx="' + i + '">' + brandOptions(slot.brand) + '</select></label>' +
+        '<label>段位<select data-stage-idx="' + i + '">' + stageOptions(slot.brand, slot.stage) + '</select></label>' +
+        '</div>';
+    });
+    if (state.slots.length < 3){
+      html += '<button type="button" class="add" data-add="1">＋ 加第三款</button>';
+    }
+    $("picks").innerHTML = html;
+  }
+
+  function slotData(slot){
+    var st = DATA[slot.brand].stages[slot.stage];
+    var p = per100ml(slot.brand, slot.stage);
+    var d = DRI[state.age];
+    var res = {};
+    NUT.forEach(function(n){
+      var per = p[n.key];
+      if (per === null || per === undefined){
+        res[n.key] = { missing: true };
+        return;
+      }
+      var intake = per * state.vol / 100;
+      res[n.key] = { missing: false, per: per, intake: intake, pct: intake / d[n.key].v * 100 };
+    });
+    return { stage: st, res: res };
+  }
+
+  function renderSummary(data){
+    var html = "";
+    state.slots.forEach(function(slot, i){
+      var d = data[i];
+      var ok = 0, miss = 0;
+      NUT.forEach(function(n){
+        var r = d.res[n.key];
+        if (r.missing) miss++;
+        else if (r.pct >= 100) ok++;
+      });
+      var dup = false;
+      for (var j = 0; j < i; j++){
+        if (state.slots[j].brand === slot.brand && state.slots[j].stage === slot.stage) dup = true;
+      }
+      var oldStage = (state.age === "4-5" || state.age === "6") && !(parseInt(d.stage.age, 10) >= 36);
+      html += '<div class="sum-card">' +
+        '<div class="name">' + brandName(slot) + '</div>' +
+        '<div class="stage">' + d.stage.label + " · " + d.stage.age + '</div>' +
+        '<div class="count">' + ok + '<small>/ ' + (8 - miss) + ' 项达到</small></div>' +
+        '<div class="sub">按每天 ' + state.vol + ' ml 奶液 · ' + DRI[state.age].label + '</div>' +
+        (miss ? '<div class="sub">' + miss + ' 项未标示</div>' : '') +
+        (oldStage ? '<div class="dup">无 4 段，按现有段位估算</div>' : '') +
+        (dup ? '<div class="dup">与前面某款相同</div>' : '') +
+        '</div>';
+    });
+    $("summary").innerHTML = html;
+  }
+
+  function renderTable(data){
+    var d = DRI[state.age];
+    var head = '<tr><th>营养素<small>' + d.label + '推荐量</small></th>';
+    state.slots.forEach(function(slot, i){
+      head += '<th>' + DATA[slot.brand].name + '<small>' + data[i].stage.label + " · " + data[i].stage.age + '</small></th>';
+    });
+    head += '</tr>';
+    $("cmpHead").innerHTML = head;
+
+    var body = "";
+    NUT.forEach(function(n){
+      var ref = d[n.key];
+      var vals = data.map(function(x){ return x.res[n.key]; });
+      var valid = vals.filter(function(v){ return !v.missing; });
+      var maxVal = 0, minVal = 0;
+      if (valid.length){
+        maxVal = Math.max.apply(null, valid.map(function(v){ return state.mode === "per100" ? v.per : v.pct; }));
+        minVal = Math.min.apply(null, valid.map(function(v){ return state.mode === "per100" ? v.per : v.pct; }));
+      }
+      body += '<tr>' +
+        '<td class="row-name"><b>' + n.name + '</b><small>' + n.unit + ' · 推荐 ' + fmtNum(ref.v) + ' ' + n.unit + '（' + ref.t + '）</small></td>';
+      vals.forEach(function(r){
+        if (r.missing){
+          body += '<td class="missing"><b>—</b><small>未标示</small></td>';
+          return;
+        }
+        if (state.mode === "per100"){
+          var w = maxVal > 0 ? Math.min(100, r.per / maxVal * 100) : 0;
+          var win = valid.length > 1 && (maxVal - minVal) > 1e-9 && Math.abs(r.per - maxVal) < 1e-9;
+          body += '<td class="' + (win ? "win" : "") + '"><b>' + fmtNum(r.per) + '</b><small>' + n.unit + '</small>' +
+            '<div class="bar"><i style="width:' + w + '%"></i></div></td>';
+        } else {
+          var pct = r.pct;
+          var w2 = Math.min(100, pct);
+          var cls = pct >= 100 ? "ok" : (pct >= 80 ? "near" : "low");
+          var win2 = valid.length > 1 && (maxVal - minVal) > 1e-9 && Math.abs(pct - maxVal) < 1e-9;
+          body += '<td class="' + cls + (win2 ? " win" : "") + '"><b>' + fmt1(r.intake) + '</b><small>' + n.unit + '</small>' +
+            '<div class="bar"><i style="width:' + w2 + '%"></i></div><span class="pct">' + Math.round(pct) + '%</span></td>';
+        }
+      });
+      body += '</tr>';
+    });
+    $("cmpBody").innerHTML = body;
+
+    $("tableNote").textContent = state.mode === "per100"
+      ? "数值为每 100 ml 冲调奶液；同一行横向比，高亮只是该行数值最高。"
+      : "按每天 " + state.vol + " ml 奶液计算；百分比 = 每天摄入量 ÷ " + d.label + "推荐量。";
+    $("dhaNote").innerHTML = (state.age === "3" || state.age === "4-5" || state.age === "6")
+      ? "<b>DHA 口径：</b>3 岁及 4–6 岁的推荐量是「EPA+DHA 合计 200 mg」，本页只量 DHA 单项，所以 DHA 这一行偏严，不偏松。"
+      : "<b>提示：</b>每 100 ml 含量只代表浓度；宝宝实际喝多少、月龄多大，点上面「每天 / 推荐量」看覆盖情况。";
+  }
+
+  function renderAll(){
+    var data = state.slots.map(slotData);
+    renderSummary(data);
+    renderTable(data);
+  }
+
+  $("picks").addEventListener("change", function(e){
+    var t = e.target;
+    if (t.dataset.brandIdx !== undefined){
+      var i = parseInt(t.dataset.brandIdx, 10);
+      state.slots[i].brand = t.value;
+      state.slots[i].stage = pickStage(t.value, state.slots[i].stage);
+      renderPicks();
+      renderAll();
+    } else if (t.dataset.stageIdx !== undefined){
+      var j = parseInt(t.dataset.stageIdx, 10);
+      state.slots[j].stage = t.value;
+      renderAll();
+    }
+  });
+  $("picks").addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-remove],[data-add]") : null;
+    if (!t) return;
+    if (t.dataset.remove !== undefined){
+      state.slots.splice(parseInt(t.dataset.remove, 10), 1);
+      renderPicks();
+      renderAll();
+    } else if (t.dataset.add !== undefined){
+      var used = {};
+      state.slots.forEach(function(s){ used[s.brand] = 1; });
+      var keys = Object.keys(DATA), pick = null;
+      for (var i = 0; i < keys.length; i++){ if (!used[keys[i]]){ pick = keys[i]; break; } }
+      if (!pick) pick = "zhuorui";
+      state.slots.push({ brand: pick, stage: pickStage(pick, "1") });
+      renderPicks();
+      renderAll();
+    }
+  });
+
+  $("age").addEventListener("change", function(){
+    state.age = this.value;
+    renderAll();
+  });
+  $("autoStage").addEventListener("click", function(){
+    state.slots.forEach(function(s){ s.stage = stageForAge(s.brand, state.age); });
+    renderPicks();
+    renderAll();
+  });
+  $("vol").addEventListener("input", function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 100){
+      state.vol = Math.min(1200, v);
+      renderAll();
+    }
+  });
+  $("vol").addEventListener("change", function(){
+    var v = parseInt(this.value, 10);
+    if (isNaN(v) || v < 100) v = 100;
+    if (v > 1200) v = 1200;
+    state.vol = v;
+    this.value = v;
+    renderAll();
+  });
+  $("mode").addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-mode]") : null;
+    if (!t) return;
+    state.mode = t.dataset.mode;
+    var btns = $("mode").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].classList.toggle("on", btns[i].dataset.mode === state.mode);
+    }
+    renderAll();
+  });
+
+  renderAgeOptions();
+  renderPicks();
+  renderAll();
+})();
+</script>
+</body>
+</html>
