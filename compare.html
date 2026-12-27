@@ -231,14 +231,23 @@
     for (var k in s.per100g) out[k] = s.per100g[k] * s.g100 / 100;
     return out;
   }
+  function stageOrder(k){
+    if (k === "pre") return -1;
+    if (/^\d+$/.test(k)) return parseInt(k, 10);
+    if (k === "1plus") return 99;
+    return 50;
+  }
+  function orderedStages(st){
+    return Object.keys(st).sort(function(a, b){ return stageOrder(a) - stageOrder(b); });
+  }
   function pickStage(brand, prefer){
-    var keys = Object.keys(DATA[brand].stages);
+    var keys = orderedStages(DATA[brand].stages);
     if (DATA[brand].stages[prefer]) return prefer;
     if (/^(2|3|4|5|1plus)$/.test(prefer)) return keys[keys.length - 1];
     return keys[0];
   }
   function stageForAge(brand, age){
-    var keys = Object.keys(DATA[brand].stages);
+    var keys = orderedStages(DATA[brand].stages);
     if (age === "3" || age === "4-5" || age === "6"){
       for (var i = 0; i < keys.length; i++){
         var s0 = DATA[brand].stages[keys[i]];
@@ -267,7 +276,7 @@
   }
   function stageOptions(brand, cur){
     var st = DATA[brand].stages;
-    return Object.keys(st).map(function(k){
+    return orderedStages(st).map(function(k){
       return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" +
         st[k].label + " · " + st[k].age + "</option>";
     }).join("");
